@@ -1,82 +1,117 @@
 @extends('layouts.admin')
 
-@section('title', 'Orders List')
-@section('content-header', 'Order List')
+@section('title', 'Orders')
+@section('content-header', 'Orders')
 @section('content-actions')
-    <a href="{{route('cart.index')}}" class="btn btn-success">Open POS</a>
+    <a href="{{ route('cart.index') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-cash-register mr-1"></i> Open POS
+    </a>
 @endsection
 
 @section('content')
-<div class="card"> 
-    <div class="card-body">
-        <div class="row">
-            <!-- <div class="col-md-3"></div> -->
-            <div class="col-md-12">
-                <form action="{{route('orders.index')}}">
-                    <div class="row">
-                        <div class="col-md-5">
-                            <input type="date" name="start_date" class="form-control" value="{{request('start_date')}}" />
-                        </div>
-                        <div class="col-md-5">
-                            <input type="date" name="end_date" class="form-control" value="{{request('end_date')}}" />
-                        </div>
-                        <div class="col-md-2">
-                            <button class="btn btn-primary" type="submit"><i class="fas fa-filter"></i> Filter</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-        <hr>
-        <table class="table table-bordered table-hover">
-            <thead class="thead-dark">
-                <tr>
-                    <th>ID</th>
-                    <th>Customer</th>
-                    <th>Total</th>
-                    <th>Received</th>
-                    <th>Status</th>
-                    <th>Remain.</th>
-                    <th>Created At</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($orders as $order)
-                <tr>
-                    <td>{{$order->id}}</td>
-                    <td>{{$order->getCustomerName()}}</td>
-                    <td>{{ config('settings.currency_symbol') }} {{$order->formattedTotal()}}</td>
-                    <td>{{ config('settings.currency_symbol') }} {{$order->formattedReceivedAmount()}}</td>
-                    <td>
-                        @if($order->receivedAmount() == 0)
-                            <span class="badge badge-danger">Not Paid</span>
-                        @elseif($order->receivedAmount() < $order->total())
-                            <span class="badge badge-warning">Partial</span>
-                        @elseif($order->receivedAmount() == $order->total())
-                            <span class="badge badge-success">Paid</span>
-                        @elseif($order->receivedAmount() > $order->total())
-                            <span class="badge badge-info">Change</span>
-                        @endif
-                    </td>
-                    <td>{{config('settings.currency_symbol')}} {{number_format($order->total() - $order->receivedAmount(), 2)}}</td>
-                    <td>{{$order->created_at}}</td>
-                </tr>
-                @endforeach
-            </tbody>
-            <tfoot> 
-                <tr>
-                    <th></th>
-                    <th></th>
-                    <th>{{ config('settings.currency_symbol') }} {{ number_format($total, 2) }}</th>
-                    <th>{{ config('settings.currency_symbol') }} {{ number_format($receivedAmount, 2) }}</th>
-                    <th></th>
-                    <th></th>
-                    <th></th>
-                </tr>
-            </tfoot>
-        </table>
-        {{ $orders->render() }}
-    </div>
-</div> 
-@endsection
+@php $currency = config('settings.currency_symbol', '₱'); @endphp
 
+<div class="card">
+    <div class="card-header bg-white">
+        <form action="{{ route('orders.index') }}" method="GET" class="form-row align-items-end">
+            <div class="form-group col-sm-4 col-md-3 mb-2 mb-sm-0">
+                <label for="start_date" class="small text-muted mb-1">Start Date</label>
+                <input type="date" id="start_date" name="start_date"
+                    class="form-control form-control-sm @error('start_date') is-invalid @enderror"
+                    value="{{ request('start_date') }}">
+                @error('start_date')
+                <span class="invalid-feedback" role="alert">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="form-group col-sm-4 col-md-3 mb-2 mb-sm-0">
+                <label for="end_date" class="small text-muted mb-1">End Date</label>
+                <input type="date" id="end_date" name="end_date"
+                    class="form-control form-control-sm @error('end_date') is-invalid @enderror"
+                    value="{{ request('end_date') }}">
+                @error('end_date')
+                <span class="invalid-feedback" role="alert">{{ $message }}</span>
+                @enderror
+            </div>
+            <div class="form-group col-sm-4 col-md-6 mb-0 d-flex">
+                <button class="btn btn-primary btn-sm mr-2" type="submit">
+                    <i class="fas fa-filter mr-1"></i> Filter
+                </button>
+                @if (request('start_date') || request('end_date'))
+                    <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                @endif
+            </div>
+        </form>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-clean">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th class="text-right">Total</th>
+                        <th class="text-right">Received</th>
+                        <th>Status</th>
+                        <th class="text-right">Balance</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($orders as $order)
+                        @php
+                            $orderTotal = $order->total();
+                            $orderReceived = $order->receivedAmount();
+                        @endphp
+                        <tr>
+                            <td class="num">#{{ $order->id }}</td>
+                            <td>{{ $order->getCustomerName() }}</td>
+                            <td class="text-right num">{{ $currency }} {{ number_format($orderTotal, 2) }}</td>
+                            <td class="text-right num">{{ $currency }} {{ number_format($orderReceived, 2) }}</td>
+                            <td>
+                                @if ($orderReceived == 0)
+                                    <span class="badge badge-danger">Unpaid</span>
+                                @elseif ($orderReceived < $orderTotal)
+                                    <span class="badge badge-warning">Partial</span>
+                                @elseif ($orderReceived == $orderTotal)
+                                    <span class="badge badge-success">Paid</span>
+                                @else
+                                    <span class="badge badge-info">Change Due</span>
+                                @endif
+                            </td>
+                            <td class="text-right num">{{ $currency }} {{ number_format($orderTotal - $orderReceived, 2) }}</td>
+                            <td class="text-muted small num">{{ $order->created_at->format('Y-m-d H:i') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                @if (request('start_date') || request('end_date'))
+                                    No orders found for the selected date range.
+                                @else
+                                    No orders yet. Complete a sale in Point of Sale to record one.
+                                @endif
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+                @if ($orders->count())
+                    <tfoot>
+                        <tr>
+                            <th colspan="2" class="text-muted small text-uppercase">Filtered Totals</th>
+                            <th class="text-right num">{{ $currency }} {{ number_format($total, 2) }}</th>
+                            <th class="text-right num">{{ $currency }} {{ number_format($receivedAmount, 2) }}</th>
+                            <th colspan="3"></th>
+                        </tr>
+                    </tfoot>
+                @endif
+            </table>
+        </div>
+    </div>
+
+    @if ($orders->hasPages())
+        <div class="card-footer bg-white">
+            {{ $orders->links() }}
+        </div>
+    @endif
+</div>
+@endsection

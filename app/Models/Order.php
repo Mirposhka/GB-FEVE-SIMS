@@ -28,17 +28,15 @@ class Order extends Model
 
     public function getCustomerName()
     {
-        if($this->customer) {
+        if ($this->customer) {
             return $this->customer->first_name . ' ' . $this->customer->last_name;
         }
-        return 'Working Customer';
+        return 'Walk-in Customer';
     }
 
     public function total()
     {
-        return $this->items->map(function ($i){
-            return $i->price;
-        })->sum();
+        return $this->items->sum('selling_price');
     }
 
     public function formattedTotal()

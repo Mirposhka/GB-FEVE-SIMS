@@ -39,7 +39,7 @@ class User extends Authenticatable
 
     public function cart()
     {
-        return $this->belongsToMany(Product::class, 'user_cart')->withPivot('quantity');
+        return $this->belongsToMany(Stock::class, 'user_cart', 'user_id', 'stock_id')->withPivot('quantity');
     }
 
     public function getFullname()

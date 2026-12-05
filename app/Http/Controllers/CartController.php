@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Stock;
@@ -9,47 +10,47 @@ class CartController extends Controller
     public function index(Request $request)
     {
         if ($request->wantsJson()) {
-            // Return the user's cart, now with stock data
-            return response(
-                $request->user()->cart()->with(['stock'])->get()
+            return response()->json(
+                $request->user()->cart()->with('product')->get()
             );
         }
+
         return view('cart.index');
     }
 
     public function store(Request $request)
     {
-        $stocks = Stock::all();
         $validated = $request->validate([
-            'stock_id' => 'required|exists:stocks,id',
+            'stock_id' => 'required|integer|exists:stocks,id',
         ]);
 
-        $stock_id = $validated['stock_id'];
-        $stock = Stock::find($stock_id);
+        $stock = Stock::find($validated['stock_id']);
 
-        if (!$stock) {
-            return response([
-                'message' => 'Stock not found.',
-            ], 404);
+        if (!$stock || !$stock->status) {
+            return response()->json([
+                'message' => 'This stock item is unavailable.',
+            ], 400);
         }
 
-        $cart = $request->user()->cart()->where('stock_id', $stock_id)->first();
+        $cart = $request->user()->cart()->where('stocks.id', $stock->id)->first();
 
         if ($cart) {
             if ($stock->quantity <= $cart->pivot->quantity) {
-                return response([
-                    'message' => 'Stock available only: ' . $stock->quantity,
+                return response()->json([
+                    'message' => 'Only ' . $stock->quantity . ' unit(s) available in stock.',
                 ], 400);
             }
+
             $cart->pivot->quantity += 1;
             $cart->pivot->save();
         } else {
             if ($stock->quantity < 1) {
-                return response([
-                    'message' => 'Stock out of stock.',
+                return response()->json([
+                    'message' => 'Item is out of stock.',
                 ], 400);
             }
-            $request->user()->cart()->attach($stock_id, ['quantity' => 1]);
+
+            $request->user()->cart()->attach($stock->id, ['quantity' => 1]);
         }
 
         return response('', 204);
@@ -58,29 +59,29 @@ class CartController extends Controller
     public function changeQty(Request $request)
     {
         $validated = $request->validate([
-            'stock_id' => 'required|exists:stocks,id',
+            'stock_id' => 'required|integer|exists:stocks,id',
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $cart = $request->user()->cart()->where('stock_id', $validated['stock_id'])->first();
+        $cart = $request->user()->cart()->where('stocks.id', $validated['stock_id'])->first();
 
         if (!$cart) {
-            return response([
+            return response()->json([
                 'message' => 'Item not found in cart.',
             ], 404);
         }
 
         $stock = Stock::find($validated['stock_id']);
-        if ($validated['quantity'] > $stock->quantity) {
-            return response([
-                'message' => 'Quantity exceeds available stock.',
+        if (!$stock || !$stock->status || $validated['quantity'] > $stock->quantity) {
+            return response()->json([
+                'message' => 'Only ' . ($stock ? $stock->quantity : 0) . ' unit(s) available in stock.',
             ], 400);
         }
 
         $cart->pivot->quantity = $validated['quantity'];
         $cart->pivot->save();
 
-        return response(['success' => true]);
+        return response()->json(['success' => true]);
     }
 
     public function delete(Request $request)
