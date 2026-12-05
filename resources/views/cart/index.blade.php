@@ -1,11 +1,8 @@
 @extends('layouts.admin')
 
-@section('title', 'Sales')
+@section('title', 'Point of Sale')
+@section('content-header', 'Point of Sale')
 
 @section('content')
     <div id="cart"></div>
 @endsection
-
-@push('scripts')
-    <script src="{{ mix('js/app.js') }}"></script>
-@endpush

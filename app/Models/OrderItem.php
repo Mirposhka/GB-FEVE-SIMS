@@ -6,20 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class OrderItem extends Model
 {
-    protected $fillable =[
+    protected $fillable = [
         'selling_price',
         'quantity',
         'stock_id',
-        'product_id',
-        'order_id'
+        'order_id',
     ];
 
-    public function stocks()
+    public function stock()
     {
-        return $this->belongsTo(Stock::class);
+        return $this->belongsTo(Stock::class, 'stock_id');
     }
-    public function products()
+
+    public function order()
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Order::class, 'order_id');
     }
 }
