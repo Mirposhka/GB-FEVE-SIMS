@@ -4,129 +4,69 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CustomerStoreRequest;
 use App\Models\Customer;
-use App\Models\Product;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class CustomerController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
     public function index()
     {
         if (request()->wantsJson()) {
-            return response()->json(Customer::all());
+            return response()->json(Customer::orderBy('first_name')->get());
         }
+
         $customers = Customer::latest()->paginate(10);
-        return view('customers.index')->with('customers', $customers);
+
+        return view('customers.index', compact('customers'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
-     */
     public function create()
     {
-        return response()->view('customers.create');
+        return view('customers.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
-     */
     public function store(CustomerStoreRequest $request)
     {
-        $avatar_path = '';
+        $data = $request->validated();
+        $data['avatar'] = $request->hasFile('avatar')
+            ? $request->file('avatar')->store('customers', 'public')
+            : '';
+        $data['user_id'] = $request->user()->id;
 
-        if ($request->hasFile('avatar')) {
-            $avatar_path = $request->file('avatar')->store('customers', 'public');
-        }
+        Customer::create($data);
 
-        $customer = Customer::create([
-            'first_name' => $request->first_name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'address' => $request->address,
-            'avatar' => $avatar_path,
-            'user_id' => $request->user()->id,
-        ]);
-
-        if (!$customer) {
-            return redirect()->back()->with('error', 'Sorry, Something went wrong while creating customer.');
-        }
-        return redirect()->route('customers.index')->with('success', 'Success, New customer has been added successfully!');
+        return redirect()->route('customers.index')->with('success', 'Customer added successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
-     */
-    public function show(Customer $customer)
-    {
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Customer $customer)
     {
         return view('customers.edit', compact('customer'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Customer $customer)
+    public function update(CustomerStoreRequest $request, Customer $customer)
     {
-        $customer->first_name = $request->first_name;
-        $customer->last_name = $request->last_name;
-        $customer->email = $request->email;
-        $customer->phone = $request->phone;
-        $customer->address = $request->address;
+        $data = $request->validated();
+        unset($data['avatar']);
 
         if ($request->hasFile('avatar')) {
-            // Delete old avatar
             if ($customer->avatar) {
-                Storage::delete($customer->avatar);
+                Storage::disk('public')->delete($customer->avatar);
             }
-            // Store avatar
-            $avatar_path = $request->file('avatar')->store('customers', 'public');
-            // Save to Database
-            $customer->avatar = $avatar_path;
+            $data['avatar'] = $request->file('avatar')->store('customers', 'public');
         }
 
-        if (!$customer->save()) {
-            return redirect()->back()->with('error', 'Sorry, Something went wrong while updating the customer.');
-        }
-        return redirect()->route('customers.index')->with('success', 'Success, The customer has been updated.');
+        $customer->update($data);
+
+        return redirect()->route('customers.index')->with('success', 'Customer updated successfully.');
     }
 
     public function destroy(Customer $customer)
     {
         if ($customer->avatar) {
-            Storage::delete($customer->avatar);
+            Storage::disk('public')->delete($customer->avatar);
         }
 
         $customer->delete();
 
-       return response()->json([
-           'success' => true
-       ]);
+        return response()->json(['success' => true]);
     }
 }

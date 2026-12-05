@@ -9,13 +9,12 @@ class Category extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'categ_id',
         'categ_name',
-        'description'
-       
+        'description',
     ];
+
     public function products()
     {
-        return $this->hasMany(Product::class, 'category_id');
+        return $this->hasMany(Product::class, 'categ_id');
     }
 }

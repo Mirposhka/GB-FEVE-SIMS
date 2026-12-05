@@ -1,83 +1,64 @@
 @extends('layouts.admin')
 
-@section('title', 'Category Management')
-@section('content-header', 'Category Management')
+@section('title', 'Categories')
+@section('content-header', 'Categories')
 
 @section('content-actions')
-    <a href="{{ route('categories.create') }}" class="btn btn-success"><i class="fas fa-plus"></i> Add New Category</a>
-@endsection
-
-@section('css')
-    <link rel="stylesheet" href="{{ asset('plugins/sweetalert2/sweetalert2.min.css') }}">
+    <a href="{{ route('categories.create') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus mr-1"></i> Add Category
+    </a>
 @endsection
 
 @section('content')
-<div class="card product-list">
-    <div class="card-body">
-        <table class="table table-bordered table-hover">
-            <thead class="thead-dark">
-                <tr>
-                    <th>Category ID</th>
-                    <th>Name</th>
-                    <th>Description</th>
-                    <th>Created</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($categories as $category)
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-clean">
+                <thead>
                     <tr>
-                        <td>{{$category->id}}</td>
-                        <td>{{ $category->categ_name }}</td>
-                        <td>{{ $category->description ?? 'No Description' }}</td>
-                        <td>{{ $category->created_at->format('Y-m-d') }}</td>
-                        <td>
-                            <a href="{{ route('categories.edit', $category->id) }}" class="btn btn-primary"><i class="fas fa-edit"></i></a>
-
-                            <button class="btn btn-danger btn-delete" data-url="{{route('categories.destroy', $category)}}">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </td>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Created</th>
+                        <th class="text-right">Actions</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse ($categories as $category)
+                        <tr>
+                            <td class="num">#{{ $category->id }}</td>
+                            <td class="font-weight-medium">{{ $category->categ_name }}</td>
+                            <td class="text-muted">{{ $category->description ?: '—' }}</td>
+                            <td class="text-muted small num">{{ $category->created_at->format('Y-m-d') }}</td>
+                            <td class="text-right text-nowrap">
+                                <a href="{{ route('categories.edit', $category) }}" class="btn btn-outline-secondary btn-sm"
+                                   aria-label="Edit {{ $category->categ_name }}" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline-danger btn-sm btn-delete"
+                                    data-url="{{ route('categories.destroy', $category) }}"
+                                    data-label="{{ $category->categ_name }}"
+                                    aria-label="Delete {{ $category->categ_name }}" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5">
+                                No categories yet. <a href="{{ route('categories.create') }}">Create a category</a>.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
+
+    @if ($categories->hasPages())
+        <div class="card-footer bg-white">
+            {{ $categories->links() }}
+        </div>
+    @endif
 </div>
-@endsection
-
-@section('js')
-    <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
-    <script>
-        $(document).ready(function () {
-            $(document).on('click', '.btn-delete', function () {
-                const $this = $(this);
-                const swalWithBootstrapButtons = Swal.mixin({
-                    customClass: {
-                        confirmButton: 'btn btn-success',
-                        cancelButton: 'btn btn-danger'
-                    },
-                    buttonsStyling: false
-                })
-
-                swalWithBootstrapButtons.fire({
-                    title: 'Are you sure?',
-                    text: "Do you really want to delete this category?",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'No',
-                    reverseButtons: true
-                }).then((result) => {
-                    if (result.value) {
-                        $.post($this.data('url'), {_method: 'DELETE', _token: '{{csrf_token()}}'}, function (res) {
-                            $this.closest('tr').fadeOut(500, function () {
-                                $(this).remove();
-                            })
-                        })
-                    }
-                })
-            });
-        });
-    </script>
 @endsection

@@ -1,88 +1,81 @@
 @extends('layouts.admin')
 
-@section('title', 'Customer Management')
-@section('content-header', 'Customer Management')
+@section('title', 'Customers')
+@section('content-header', 'Customers')
+
 @section('content-actions')
-    <a href="{{route('customers.create')}}" class="btn btn-success"><i class="fas fa-plus"></i> Add New Customer</a>
+    <a href="{{ route('customers.create') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus mr-1"></i> Add Customer
+    </a>
 @endsection
-@section('css')
-    <link rel="stylesheet" href="{{ asset('plugins/sweetalert2/sweetalert2.min.css') }}">
-@endsection
+
 @section('content')
-    <div class="card">
-        <div class="card-body">
-        <table class="table table-bordered table-hover">
-            <thead class="thead-dark">
-                <tr>
-                    <th>ID</th>
-                    <th>Avatar</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Contact</th>
-                    <th>Address</th>
-                    <th>Created At</th>
-                    <th>Actions</th>
-                </tr>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-clean">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th>Created</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
                 </thead>
                 <tbody>
-                @foreach ($customers as $customer)
-                    <tr>
-                        <td>{{$customer->id}}</td>
-                        <td>
-                            <img width="40px" class="img-thumbnail" src="{{$customer->getAvatarUrl()}}" alt="">
-                        </td>
-                        <td>{{$customer->first_name}} {{$customer->last_name}}</td>
-                        <td>{{$customer->email}}</td>
-                        <td>{{$customer->phone}}</td>
-                        <td>{{$customer->address}}</td>
-                        <td>{{$customer->created_at}}</td>
-                        <td>
-                            <a href="{{ route('customers.edit', $customer) }}" class="btn btn-primary"><i
-                                    class="fas fa-edit"></i></a>
-                            <button class="btn btn-danger btn-delete" data-url="{{route('customers.destroy', $customer)}}"><i
-                                    class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>
-                @endforeach
+                    @forelse ($customers as $customer)
+                        @php
+                            $fullName = trim($customer->first_name . ' ' . $customer->last_name);
+                            $initials = strtoupper(substr($customer->first_name, 0, 1) . substr($customer->last_name, 0, 1));
+                        @endphp
+                        <tr>
+                            <td class="num">#{{ $customer->id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    @if ($customer->getAvatarUrl())
+                                        <img class="thumb-img mr-2" src="{{ $customer->getAvatarUrl() }}" alt="{{ $fullName }}">
+                                    @else
+                                        <span class="thumb-placeholder mr-2" aria-hidden="true">{{ $initials }}</span>
+                                    @endif
+                                    <span class="font-weight-medium">{{ $fullName }}</span>
+                                </div>
+                            </td>
+                            <td>{{ $customer->email ?: '—' }}</td>
+                            <td class="num">{{ $customer->phone ?: '—' }}</td>
+                            <td class="text-muted">{{ $customer->address ?: '—' }}</td>
+                            <td class="text-muted small num">{{ $customer->created_at->format('Y-m-d') }}</td>
+                            <td class="text-right text-nowrap">
+                                <a href="{{ route('customers.edit', $customer) }}" class="btn btn-outline-secondary btn-sm"
+                                   aria-label="Edit {{ $fullName }}" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline-danger btn-sm btn-delete"
+                                    data-url="{{ route('customers.destroy', $customer) }}"
+                                    data-label="{{ $fullName }}"
+                                    aria-label="Delete {{ $fullName }}" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                No customers yet. <a href="{{ route('customers.create') }}">Add your first customer</a>.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
-            {{ $customers->render() }}
         </div>
     </div>
-@endsection
 
-@section('js')
-    <script src="{{ asset('plugins/sweetalert2/sweetalert2.min.js') }}"></script>
-    <script>
-        $(document).ready(function () {
-            $(document).on('click', '.btn-delete', function () {
-                $this = $(this);
-                const swalWithBootstrapButtons = Swal.mixin({
-                    customClass: {
-                        confirmButton: 'btn btn-success',
-                        cancelButton: 'btn btn-danger'
-                    },
-                    buttonsStyling: false
-                })
-
-                swalWithBootstrapButtons.fire({
-                    title: 'Are you sure?',
-                    text: "Do you really want to delete this customer?",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'No',
-                    reverseButtons: true
-                }).then((result) => {
-                    if (result.value) {
-                        $.post($this.data('url'), {_method: 'DELETE', _token: '{{csrf_token()}}'}, function (res) {
-                            $this.closest('tr').fadeOut(500, function () {
-                                $(this).remove();
-                            })
-                        })
-                    }
-                })
-            })
-        })
-    </script>
+    @if ($customers->hasPages())
+        <div class="card-footer bg-white">
+            {{ $customers->links() }}
+        </div>
+    @endif
+</div>
 @endsection
