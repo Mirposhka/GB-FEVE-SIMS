@@ -21,4 +21,9 @@ class Customer extends Model
     {
         return $this->avatar ? Storage::disk('public')->url($this->avatar) : null;
     }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
 }

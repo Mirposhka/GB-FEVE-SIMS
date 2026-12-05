@@ -11,6 +11,10 @@
 
 @section('content')
 <div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h6 font-weight-bold mb-0">Customer Directory</h2>
+        <span class="small text-muted num">{{ number_format($customers->total()) }} total</span>
+    </div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover table-clean">
@@ -21,6 +25,7 @@
                         <th>Email</th>
                         <th>Phone</th>
                         <th>Address</th>
+                        <th class="text-right">Orders</th>
                         <th>Created</th>
                         <th class="text-right">Actions</th>
                     </tr>
@@ -32,7 +37,7 @@
                             $initials = strtoupper(substr($customer->first_name, 0, 1) . substr($customer->last_name, 0, 1));
                         @endphp
                         <tr>
-                            <td class="num">#{{ $customer->id }}</td>
+                            <td class="num text-muted">#{{ $customer->id }}</td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     @if ($customer->getAvatarUrl())
@@ -46,7 +51,12 @@
                             <td>{{ $customer->email ?: '—' }}</td>
                             <td class="num">{{ $customer->phone ?: '—' }}</td>
                             <td class="text-muted">{{ $customer->address ?: '—' }}</td>
-                            <td class="text-muted small num">{{ $customer->created_at->format('Y-m-d') }}</td>
+                            <td class="text-right">
+                                <span class="badge {{ $customer->orders_count > 0 ? 'badge-soft-info' : 'badge-soft-secondary' }} num">
+                                    {{ number_format($customer->orders_count) }}
+                                </span>
+                            </td>
+                            <td class="text-muted small num">{{ $customer->created_at->format('M j, Y') }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('customers.edit', $customer) }}" class="btn btn-outline-secondary btn-sm"
                                    aria-label="Edit {{ $fullName }}" title="Edit">
@@ -62,7 +72,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">
+                            <td colspan="8" class="text-center text-muted py-5">
                                 No customers yet. <a href="{{ route('customers.create') }}">Add your first customer</a>.
                             </td>
                         </tr>

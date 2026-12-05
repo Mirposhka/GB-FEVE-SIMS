@@ -20,7 +20,7 @@
                     <div class="metric-label">Units In</div>
                     <div class="metric-value text-success">+{{ number_format($unitsIn) }}</div>
                 </div>
-                <div class="metric-icon"><i class="fas fa-arrow-down"></i></div>
+                <div class="metric-icon metric-icon-success"><i class="fas fa-arrow-down"></i></div>
             </div>
         </div>
     </div>
@@ -116,11 +116,11 @@
                             <td>{{ $m->stock && $m->stock->supplier ? $m->stock->supplier->supplier_name : '—' }}</td>
                             <td>
                                 @if ($m->type === 'in')
-                                    <span class="badge badge-success">Stock In</span>
+                                    <span class="badge badge-soft-success">Stock In</span>
                                 @elseif ($m->type === 'out')
-                                    <span class="badge badge-secondary">Stock Out</span>
+                                    <span class="badge badge-soft-secondary">Stock Out</span>
                                 @else
-                                    <span class="badge badge-warning">Adjustment</span>
+                                    <span class="badge badge-soft-warning">Adjustment</span>
                                 @endif
                             </td>
                             <td class="text-right num font-weight-semibold {{ $m->quantity > 0 ? 'text-success' : 'text-danger' }}">

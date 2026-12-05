@@ -14,7 +14,7 @@ class CustomerController extends Controller
             return response()->json(Customer::orderBy('first_name')->get());
         }
 
-        $customers = Customer::latest()->paginate(10);
+        $customers = Customer::withCount('orders')->latest()->paginate(10);
 
         return view('customers.index', compact('customers'));
     }

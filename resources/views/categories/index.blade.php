@@ -11,6 +11,10 @@
 
 @section('content')
 <div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h6 font-weight-bold mb-0">Product Categories</h2>
+        <span class="small text-muted num">{{ number_format($categories->total()) }} total</span>
+    </div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover table-clean">
@@ -19,6 +23,7 @@
                         <th>ID</th>
                         <th>Name</th>
                         <th>Description</th>
+                        <th class="text-right">Products</th>
                         <th>Created</th>
                         <th class="text-right">Actions</th>
                     </tr>
@@ -26,10 +31,13 @@
                 <tbody>
                     @forelse ($categories as $category)
                         <tr>
-                            <td class="num">#{{ $category->id }}</td>
+                            <td class="num text-muted">#{{ $category->id }}</td>
                             <td class="font-weight-medium">{{ $category->categ_name }}</td>
                             <td class="text-muted">{{ $category->description ?: '—' }}</td>
-                            <td class="text-muted small num">{{ $category->created_at->format('Y-m-d') }}</td>
+                            <td class="text-right">
+                                <span class="badge badge-soft-secondary num">{{ number_format($category->products_count) }}</span>
+                            </td>
+                            <td class="text-muted small num">{{ $category->created_at->format('M j, Y') }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('categories.edit', $category) }}" class="btn btn-outline-secondary btn-sm"
                                    aria-label="Edit {{ $category->categ_name }}" title="Edit">
@@ -45,7 +53,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-5">
+                            <td colspan="6" class="text-center text-muted py-5">
                                 No categories yet. <a href="{{ route('categories.create') }}">Create a category</a>.
                             </td>
                         </tr>

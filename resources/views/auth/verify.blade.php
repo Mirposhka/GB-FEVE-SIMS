@@ -1,28 +1,22 @@
-@extends('layouts.app')
+@extends('layouts.auth')
+
+@section('title', 'Verify Email — ' . config('app.name'))
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Verify Your Email Address') }}</div>
+<p class="login-box-msg">Verify your email address</p>
 
-                <div class="card-body">
-                    @if (session('resent'))
-                        <div class="alert alert-success" role="alert">
-                            {{ __('A fresh verification link has been sent to your email address.') }}
-                        </div>
-                    @endif
-
-                    {{ __('Before proceeding, please check your email for a verification link.') }}
-                    {{ __('If you did not receive the email') }},
-                    <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-link p-0 m-0 align-baseline">{{ __('click here to request another') }}</button>.
-                    </form>
-                </div>
-            </div>
-        </div>
+@if (session('resent'))
+    <div class="alert alert-success" role="alert">
+        A new verification link has been sent to your email.
     </div>
-</div>
+@endif
+
+<p class="small text-muted">
+    Check your inbox for a verification link before continuing.
+</p>
+
+<form method="POST" action="{{ route('verification.resend') }}">
+    @csrf
+    <button type="submit" class="btn btn-primary btn-block">Resend Verification Email</button>
+</form>
 @endsection
