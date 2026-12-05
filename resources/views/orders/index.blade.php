@@ -11,6 +11,53 @@
 @section('content')
 @php $currency = config('settings.currency_symbol', '₱'); @endphp
 
+<div class="row">
+    <div class="col-sm-6 col-xl-3 mb-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Orders</div>
+                    <div class="metric-value">{{ number_format($orderCount) }}</div>
+                </div>
+                <div class="metric-icon"><i class="fas fa-receipt"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Gross Sales</div>
+                    <div class="metric-value">{{ $currency }} {{ number_format($total, 2) }}</div>
+                </div>
+                <div class="metric-icon"><i class="fas fa-chart-line"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Collected</div>
+                    <div class="metric-value">{{ $currency }} {{ number_format($receivedAmount, 2) }}</div>
+                </div>
+                <div class="metric-icon metric-icon-success"><i class="fas fa-wallet"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-3">
+        <div class="metric-card {{ $unpaidAmount > 0 ? 'metric-card-warn' : '' }}">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Unpaid Balance</div>
+                    <div class="metric-value">{{ $currency }} {{ number_format($unpaidAmount, 2) }}</div>
+                </div>
+                <div class="metric-icon"><i class="fas fa-hourglass-half"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="card">
     <div class="card-header bg-white">
         <form action="{{ route('orders.index') }}" method="GET" class="form-row align-items-end">
@@ -48,13 +95,13 @@
             <table class="table table-hover table-clean">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>Order</th>
                         <th>Customer</th>
                         <th class="text-right">Total</th>
                         <th class="text-right">Received</th>
                         <th>Status</th>
                         <th class="text-right">Balance</th>
-                        <th>Date</th>
+                        <th class="text-right">Date</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -64,23 +111,23 @@
                             $orderReceived = $order->receivedAmount();
                         @endphp
                         <tr>
-                            <td class="num">#{{ $order->id }}</td>
+                            <td class="num font-weight-medium">#{{ $order->id }}</td>
                             <td>{{ $order->getCustomerName() }}</td>
                             <td class="text-right num">{{ $currency }} {{ number_format($orderTotal, 2) }}</td>
                             <td class="text-right num">{{ $currency }} {{ number_format($orderReceived, 2) }}</td>
                             <td>
                                 @if ($orderReceived == 0)
-                                    <span class="badge badge-danger">Unpaid</span>
+                                    <span class="badge badge-soft-danger">Unpaid</span>
                                 @elseif ($orderReceived < $orderTotal)
-                                    <span class="badge badge-warning">Partial</span>
+                                    <span class="badge badge-soft-warning">Partial</span>
                                 @elseif ($orderReceived == $orderTotal)
-                                    <span class="badge badge-success">Paid</span>
+                                    <span class="badge badge-soft-success">Paid</span>
                                 @else
-                                    <span class="badge badge-info">Change Due</span>
+                                    <span class="badge badge-soft-info">Change Due</span>
                                 @endif
                             </td>
                             <td class="text-right num">{{ $currency }} {{ number_format($orderTotal - $orderReceived, 2) }}</td>
-                            <td class="text-muted small num">{{ $order->created_at->format('Y-m-d H:i') }}</td>
+                            <td class="text-right text-muted small num text-nowrap">{{ $order->created_at->format('M j, Y H:i') }}</td>
                         </tr>
                     @empty
                         <tr>
