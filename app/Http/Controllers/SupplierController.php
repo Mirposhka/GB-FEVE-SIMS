@@ -9,7 +9,7 @@ class SupplierController extends Controller
 {
     public function index()
     {
-        $suppliers = Supplier::latest()->paginate(10);
+        $suppliers = Supplier::withCount('stocks')->latest()->paginate(10);
 
         return view('supplier.index', compact('suppliers'));
     }

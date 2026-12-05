@@ -9,9 +9,11 @@
 @endsection
 
 @section('content')
+@php $warningQty = (int) config('settings.warning_quantity', 10); @endphp
+
 <div class="card">
-    <div class="card-header bg-white">
-        <form action="{{ route('products.index') }}" method="GET" class="form-row align-items-center">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
+        <form action="{{ route('products.index') }}" method="GET" class="form-row align-items-center flex-grow-1">
             <div class="col-sm-6 col-md-4 mb-2 mb-sm-0">
                 <label for="product-search" class="sr-only">Search products</label>
                 <input type="text" id="product-search" name="search" class="form-control form-control-sm"
@@ -26,6 +28,7 @@
                 @endif
             </div>
         </form>
+        <span class="small text-muted num mt-2 mt-sm-0">{{ number_format($products->total()) }} total</span>
     </div>
 
     <div class="card-body p-0">
@@ -37,6 +40,7 @@
                         <th>Product</th>
                         <th>Barcode</th>
                         <th>Category</th>
+                        <th class="text-right">In Stock</th>
                         <th>Status</th>
                         <th>Updated</th>
                         <th class="text-right">Actions</th>
@@ -44,8 +48,9 @@
                 </thead>
                 <tbody>
                     @forelse ($products as $product)
+                        @php $inStock = (int) ($product->stocks_sum_quantity ?? 0); @endphp
                         <tr>
-                            <td class="num">#{{ $product->id }}</td>
+                            <td class="num text-muted">#{{ $product->id }}</td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     @if ($product->image_url)
@@ -60,12 +65,17 @@
                             </td>
                             <td class="num text-muted">{{ $product->barcode }}</td>
                             <td>{{ $product->category->categ_name ?? 'Uncategorized' }}</td>
+                            <td class="text-right">
+                                <span class="badge num {{ $inStock <= 0 ? 'badge-soft-danger' : ($warningQty > 0 && $inStock <= $warningQty ? 'badge-soft-warning' : 'badge-soft-secondary') }}">
+                                    {{ number_format($inStock) }}
+                                </span>
+                            </td>
                             <td>
-                                <span class="badge badge-{{ $product->status ? 'success' : 'secondary' }}">
+                                <span class="badge {{ $product->status ? 'badge-soft-success' : 'badge-soft-secondary' }}">
                                     {{ $product->status ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
-                            <td class="text-muted small num">{{ $product->updated_at->format('Y-m-d') }}</td>
+                            <td class="text-muted small num">{{ $product->updated_at->format('M j, Y') }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-secondary btn-sm"
                                    aria-label="Edit {{ $product->name }}" title="Edit">
@@ -81,7 +91,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">
+                            <td colspan="8" class="text-center text-muted py-5">
                                 @if (request('search'))
                                     No products matching "{{ request('search') }}".
                                 @else

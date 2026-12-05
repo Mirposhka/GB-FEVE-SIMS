@@ -11,6 +11,10 @@
 
 @section('content')
 <div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h6 font-weight-bold mb-0">Supplier Directory</h2>
+        <span class="small text-muted num">{{ number_format($suppliers->total()) }} total</span>
+    </div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover table-clean">
@@ -20,6 +24,7 @@
                         <th>Supplier</th>
                         <th>Address</th>
                         <th>Contact</th>
+                        <th class="text-right">Stock Items</th>
                         <th>Status</th>
                         <th>Created</th>
                         <th class="text-right">Actions</th>
@@ -28,16 +33,19 @@
                 <tbody>
                     @forelse ($suppliers as $supplier)
                         <tr>
-                            <td class="num">#{{ $supplier->id }}</td>
+                            <td class="num text-muted">#{{ $supplier->id }}</td>
                             <td class="font-weight-medium">{{ $supplier->supplier_name }}</td>
                             <td>{{ $supplier->address }}</td>
                             <td>{{ $supplier->contact }}</td>
+                            <td class="text-right">
+                                <span class="badge badge-soft-secondary num">{{ number_format($supplier->stocks_count) }}</span>
+                            </td>
                             <td>
-                                <span class="badge badge-{{ $supplier->status ? 'success' : 'secondary' }}">
+                                <span class="badge {{ $supplier->status ? 'badge-soft-success' : 'badge-soft-secondary' }}">
                                     {{ $supplier->status ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
-                            <td class="text-muted small num">{{ $supplier->created_at->format('Y-m-d') }}</td>
+                            <td class="text-muted small num">{{ $supplier->created_at->format('M j, Y') }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('supplier.edit', $supplier) }}" class="btn btn-outline-secondary btn-sm"
                                    aria-label="Edit {{ $supplier->supplier_name }}" title="Edit">
@@ -53,7 +61,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">
+                            <td colspan="8" class="text-center text-muted py-5">
                                 No suppliers yet. <a href="{{ route('supplier.create') }}">Add a supplier</a>.
                             </td>
                         </tr>

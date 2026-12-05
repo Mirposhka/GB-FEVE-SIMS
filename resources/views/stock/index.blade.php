@@ -18,6 +18,57 @@
     $warningQty = (int) config('settings.warning_quantity', 10);
 @endphp
 
+<div class="row">
+    <div class="col-sm-6 col-xl-3 mb-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Active SKUs</div>
+                    <div class="metric-value">{{ number_format($summary->active_skus ?? 0) }}</div>
+                </div>
+                <div class="metric-icon"><i class="fas fa-boxes"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Units on Hand</div>
+                    <div class="metric-value">{{ number_format($summary->total_units ?? 0) }}</div>
+                </div>
+                <div class="metric-icon"><i class="fas fa-cubes"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-3">
+        <div class="metric-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Retail Value</div>
+                    <div class="metric-value">{{ $currency }} {{ number_format($summary->retail_value ?? 0, 2) }}</div>
+                </div>
+                <div class="metric-icon metric-icon-success"><i class="fas fa-coins"></i></div>
+            </div>
+            <div class="small text-muted mt-2 pt-2 border-top num">
+                Cost basis: {{ $currency }} {{ number_format($summary->cost_value ?? 0, 2) }}
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 mb-3">
+        <div class="metric-card {{ ($summary->low_count ?? 0) > 0 ? 'metric-card-warn' : '' }}">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="metric-label">Low / Out of Stock</div>
+                    <div class="metric-value">{{ number_format($summary->low_count ?? 0) }}</div>
+                </div>
+                <div class="metric-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            </div>
+            <a href="{{ route('stocks.index', ['filter' => 'low']) }}" class="metric-link">Filter low stock</a>
+        </div>
+    </div>
+</div>
+
 @if ($errors->any())
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
         {{ $errors->first() }}
@@ -63,32 +114,41 @@
                         <th>Supplier</th>
                         <th class="text-right">Cost</th>
                         <th class="text-right">Selling Price</th>
+                        <th class="text-right">Margin</th>
                         <th class="text-right">Qty</th>
                         <th>Status</th>
-                        <th>Added</th>
                         <th class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($stocks as $stock)
-                        @php $productName = $stock->product->name ?? 'Deleted Product'; @endphp
+                        @php
+                            $productName = $stock->product->name ?? 'Deleted Product';
+                            $margin = $stock->selling_price > 0
+                                ? (($stock->selling_price - $stock->cost) / $stock->selling_price) * 100
+                                : 0;
+                        @endphp
                         <tr>
-                            <td class="num">#{{ $stock->id }}</td>
+                            <td class="num text-muted">#{{ $stock->id }}</td>
                             <td class="font-weight-medium">{{ $productName }}</td>
-                            <td>{{ $stock->supplier->supplier_name ?? 'No Supplier' }}</td>
+                            <td class="text-muted">{{ $stock->supplier->supplier_name ?? 'No Supplier' }}</td>
                             <td class="text-right num">{{ $currency }} {{ number_format($stock->cost, 2) }}</td>
                             <td class="text-right num font-weight-medium">{{ $currency }} {{ number_format($stock->selling_price, 2) }}</td>
+                            <td class="text-right">
+                                <span class="badge {{ $margin >= 25 ? 'badge-soft-success' : ($margin > 0 ? 'badge-soft-warning' : 'badge-soft-danger') }} num">
+                                    {{ number_format($margin, 0) }}%
+                                </span>
+                            </td>
                             <td class="text-right num">
-                                <span class="{{ $stock->quantity <= 0 ? 'text-danger font-weight-bold' : ($warningQty > 0 && $stock->quantity <= $warningQty ? 'text-warning font-weight-bold' : '') }}">
-                                    {{ $stock->quantity }}
+                                <span class="{{ $stock->quantity <= 0 ? 'text-danger font-weight-bold' : ($warningQty > 0 && $stock->quantity <= $warningQty ? 'text-warning font-weight-bold' : 'font-weight-medium') }}">
+                                    {{ number_format($stock->quantity) }}
                                 </span>
                             </td>
                             <td>
-                                <span class="badge badge-{{ $stock->status ? 'success' : 'secondary' }}">
+                                <span class="badge {{ $stock->status ? 'badge-soft-success' : 'badge-soft-secondary' }}">
                                     {{ $stock->status ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
-                            <td class="text-muted small num">{{ $stock->created_at->format('Y-m-d') }}</td>
                             <td class="text-right text-nowrap">
                                 <button type="button" class="btn btn-outline-success btn-sm btn-restock"
                                     data-toggle="modal"

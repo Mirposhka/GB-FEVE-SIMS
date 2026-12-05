@@ -1,23 +1,56 @@
-/**
- * First we will load all of this project's JavaScript dependencies which
- * includes React and other helpers. It's a great starting point while
- * building robust, powerful web applications using React + Laravel.
- */
-
 require('./bootstrap');
-
-/**
- * Next, we will create a fresh React component instance and attach it to
- * the page. Then, you may begin adding components to this application
- * or customize the JavaScript scaffolding to fit your unique needs.
- */
-
-require('./components/Cart');
 
 import React from 'react';
 import ReactDOM from 'react-dom';
 import Cart from './components/Cart';
 
-if (document.getElementById('cart')) {
-    ReactDOM.render(<Cart />, document.getElementById('cart'));
+const cartEl = document.getElementById('cart');
+if (cartEl) {
+    ReactDOM.render(<Cart />, cartEl);
 }
+
+// Shared destructive delete handler for all CRUD index tables
+$(document).on('click', '.btn-delete', function () {
+    const $btn = $(this);
+    const url = $btn.data('url');
+    const label = $btn.data('label') || 'this item';
+
+    const confirmDialog = window.Swal.mixin({
+        customClass: {
+            confirmButton: 'btn btn-danger ml-2',
+            cancelButton: 'btn btn-outline-secondary',
+        },
+        buttonsStyling: false,
+    });
+
+    confirmDialog.fire({
+        title: `Delete ${label}?`,
+        text: 'This action cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+        cancelButtonText: 'Cancel',
+        reverseButtons: true,
+    }).then((result) => {
+        if (!result.value) {
+            return;
+        }
+
+        $btn.prop('disabled', true);
+
+        window.axios
+            .delete(url)
+            .then(() => {
+                $btn.closest('tr').fadeOut(250, function () {
+                    $(this).remove();
+                });
+            })
+            .catch((err) => {
+                $btn.prop('disabled', false);
+                const message =
+                    (err.response && err.response.data && err.response.data.message) ||
+                    `Unable to delete ${label}. Please try again.`;
+                window.Swal.fire('Cannot Delete', message, 'error');
+            });
+    });
+});

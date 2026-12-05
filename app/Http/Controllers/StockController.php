@@ -46,14 +46,29 @@ class StockController extends Controller
             });
         }
 
+        $warningQty = max((int) config('settings.warning_quantity', 10), 0);
+
         if ($request->input('filter') === 'low') {
-            $warningQty = (int) config('settings.warning_quantity', 10);
-            $query->where('quantity', '<=', max($warningQty, 0));
+            $query->where('quantity', '<=', $warningQty);
         }
+
+        $summary = DB::table('stocks')
+            ->where('status', true)
+            ->selectRaw('
+                COUNT(*) AS active_skus,
+                COALESCE(SUM(quantity), 0) AS total_units,
+                COALESCE(SUM(quantity * cost), 0) AS cost_value,
+                COALESCE(SUM(quantity * selling_price), 0) AS retail_value,
+                COALESCE(SUM(CASE WHEN quantity <= ? THEN 1 ELSE 0 END), 0) AS low_count
+            ', [$warningQty])
+            ->first();
 
         $stocks = $query->latest()->paginate(10)->withQueryString();
 
-        return view('stock.index', compact('stocks'));
+        return view('stock.index', [
+            'stocks' => $stocks,
+            'summary' => $summary,
+        ]);
     }
 
     public function stock(Request $request)

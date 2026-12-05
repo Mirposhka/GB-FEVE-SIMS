@@ -14,7 +14,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with('category');
+        $query = Product::with('category')->withSum('stocks', 'quantity');
 
         if ($request->filled('search')) {
             $term = $request->search;

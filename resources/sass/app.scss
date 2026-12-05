@@ -1,6 +1,3 @@
-// Fonts
-@import url("https://fonts.googleapis.com/css?family=Nunito");
-
 // Variables
 @import "variables";
 
@@ -9,43 +6,422 @@
 @import "~@fortawesome/fontawesome-free/scss/solid";
 
 @import "~sweetalert2/dist/sweetalert2.min.css";
-// Bootstrap
 @import "~bootstrap/scss/bootstrap";
-
 @import "~admin-lte/dist/css/adminlte.min.css";
 
-.user-cart {
-    .card {
-        height: 400px;
+// Neutral surface & restrained chrome overrides
+body {
+    font-family: $font-family-sans-serif;
+    color: $body-color;
+    background-color: $body-bg;
+}
+
+.content-wrapper {
+    background-color: $body-bg;
+}
+
+.main-header {
+    border-bottom: 1px solid $border-color;
+}
+
+.main-sidebar {
+    background-color: #0f172a;
+    box-shadow: none;
+    border-right: 1px solid #1e293b;
+
+    .brand-link {
+        border-bottom: 1px solid #1e293b;
+        color: #f8fafc;
     }
-    .qty {
-        width: 45px;
-        float: left;
+
+    .nav-sidebar .nav-link {
+        color: #cbd5e1;
+        border-radius: $border-radius;
+
+        &:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+        }
+
+        &.active {
+            background-color: $primary !important;
+            color: #ffffff !important;
+            box-shadow: none;
+        }
     }
 }
 
-.order-product {
-    .item {
-        float: left;
-        border: 1px solid #ccc;
-        border-radius: 3px;
-        background: #fff;
-        margin: 0 2px 4px 2px;
-        img {
-            width: 100px;
-            height: 100px;
-            max-width: 100%;
+.card {
+    border: 1px solid $border-color;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    border-radius: $border-radius-lg;
+}
+
+.content-header h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0;
+}
+
+// Tables
+.table-clean {
+    margin-bottom: 0;
+
+    thead th {
+        background-color: #f8fafc;
+        color: #475569;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-top: 0;
+        border-bottom: 1px solid $border-color;
+        white-space: nowrap;
+    }
+
+    td {
+        vertical-align: middle;
+        border-color: #f1f5f9;
+    }
+
+    tfoot th {
+        background-color: #f8fafc;
+        border-top: 1px solid $border-color;
+    }
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+}
+
+.thumb-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    background-color: #ffffff;
+    padding: 2px;
+    border-radius: $border-radius;
+    border: 1px solid $border-color;
+}
+
+.thumb-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: $border-radius;
+    background-color: #f1f5f9;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid $border-color;
+}
+
+// Dashboard KPI cards
+.metric-card {
+    background: #ffffff;
+    border: 1px solid $border-color;
+    border-radius: $border-radius-lg;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: #cbd5e1;
+    }
+
+    .metric-label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #64748b;
+        margin-bottom: 0.35rem;
+    }
+
+    .metric-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #0f172a;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .metric-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: $border-radius;
+        background-color: #f1f5f9;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+
+        &.metric-icon-success {
+            background-color: #dcfce7;
+            color: $success;
         }
-        h5 {
-            font-size: 13px;
-            text-align: center;
+    }
+
+    &.metric-card-warn {
+        border-left: 3px solid $warning;
+
+        .metric-icon {
+            background-color: #fef3c7;
+            color: $warning;
+        }
+    }
+
+    .metric-link {
+        margin-top: 0.85rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: $primary;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
         }
     }
 }
 
-.product-list {
-    .product-img {
-        max-width: 70px;
-        max-height: 70px;
+// Soft semantic badges
+.badge-soft-success {
+    background-color: #dcfce7;
+    color: #15803d;
+    font-weight: 600;
+}
+
+.badge-soft-danger {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+.badge-soft-warning {
+    background-color: #fef3c7;
+    color: #b45309;
+    font-weight: 600;
+}
+
+.badge-soft-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    font-weight: 600;
+}
+
+.badge-soft-secondary {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+}
+
+// Business analytics SVG charts
+.analytics-chart-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.analytics-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.svg-axis-text {
+    fill: #64748b;
+    font-size: 11px;
+    font-family: $font-family-sans-serif;
+}
+
+.chart-hit-target {
+    cursor: crosshair;
+}
+
+.analytics-tooltip {
+    position: absolute;
+    z-index: 10;
+    pointer-events: none;
+    background-color: #0f172a;
+    color: #f8fafc;
+    padding: 0.55rem 0.75rem;
+    border-radius: $border-radius;
+    font-size: 0.78rem;
+    min-width: 175px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+
+    .text-light-muted {
+        color: #94a3b8;
+    }
+
+    .text-success-light {
+        color: #4ade80;
+    }
+}
+
+.chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    color: #475569;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    margin-right: 0.35rem;
+
+    &.legend-primary {
+        background-color: $primary;
+    }
+
+    &.legend-success {
+        background-color: $success;
+    }
+}
+
+.donut-wrap {
+    position: relative;
+    width: 148px;
+    height: 148px;
+}
+
+.donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.nav-pills-sm .nav-link {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #475569;
+
+    &.active {
+        background-color: #0f172a;
+        color: #ffffff;
+    }
+}
+
+// POS / Sales layout
+.pos-cart-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 440px;
+}
+
+.pos-cart-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+}
+
+.pos-qty-input {
+    width: 64px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.pos-stock-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.75rem;
+    align-content: start;
+}
+
+@media (min-width: 992px) {
+    .pos-cart-card {
+        height: calc(100vh - 165px);
+        max-height: calc(100vh - 165px);
+    }
+
+    .pos-stock-grid {
+        max-height: calc(100vh - 220px);
+        overflow-y: auto;
+        padding-right: 0.35rem;
+    }
+}
+
+.pos-stock-tile {
+    background: #ffffff;
+    border: 1px solid $border-color;
+    border-radius: $border-radius-lg;
+    padding: 0.75rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+
+    &:hover:not(:disabled) {
+        border-color: $primary;
+        background-color: #f8fafc;
+    }
+
+    &:focus {
+        outline: 2px solid $primary;
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+}
+
+.pos-stock-img {
+    width: 100%;
+    height: 124px;
+    object-fit: contain;
+    object-position: center;
+    padding: 0.35rem;
+    border-radius: $border-radius-sm;
+    background-color: #ffffff;
+    border: 1px solid #f1f5f9;
+    margin-bottom: 0.5rem;
+}
+
+.pos-stock-placeholder {
+    width: 100%;
+    height: 124px;
+    border-radius: $border-radius-sm;
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.pos-empty {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: #64748b;
+}
+
+// Auth page
+.login-page {
+    background-color: $body-bg;
+
+    .login-box {
+        width: 400px;
+        max-width: calc(100vw - 2rem);
+    }
+
+    .login-logo a {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f172a;
     }
 }

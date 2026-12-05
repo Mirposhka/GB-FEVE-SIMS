@@ -15,8 +15,10 @@ class SettingsSeeder extends Seeder
     public function run()
     {
         $data = [
-            ['key' => 'app_name', 'value' => 'Laravel-POS'],
-            ['key' => 'currency_symbol', 'value' => '$'],
+            ['key' => 'app_name', 'value' => 'GB FEVE SIMS'],
+            ['key' => 'app_description', 'value' => 'Sales and inventory management for GB FEVE store.'],
+            ['key' => 'warning_quantity', 'value' => '10'],
+            ['key' => 'currency_symbol', 'value' => '₱'],
         ];
 
         foreach ($data as $value) {
