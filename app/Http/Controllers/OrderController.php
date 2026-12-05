@@ -31,15 +31,17 @@ class OrderController extends Controller
         }
 
         $orderIdsSubquery = (clone $query)->select('id');
+        $orderCount = (clone $query)->count();
         $total = (float) OrderItem::whereIn('order_id', $orderIdsSubquery)->sum('selling_price');
         $receivedAmount = (float) Payment::whereIn('order_id', $orderIdsSubquery)->sum('amount');
+        $unpaidAmount = max($total - $receivedAmount, 0);
 
         $orders = $query->with(['items', 'payments', 'customer'])
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
-        return view('orders.index', compact('orders', 'total', 'receivedAmount'));
+        return view('orders.index', compact('orders', 'orderCount', 'total', 'receivedAmount', 'unpaidAmount'));
     }
 
     public function store(OrderStoreRequest $request)
