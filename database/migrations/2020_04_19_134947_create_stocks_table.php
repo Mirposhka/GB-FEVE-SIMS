@@ -39,8 +39,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('stocks', function (Blueprint $table) {
-            $table->dropColumn('selling_price');
-        });
+        Schema::dropIfExists('stocks');
     }
 };
