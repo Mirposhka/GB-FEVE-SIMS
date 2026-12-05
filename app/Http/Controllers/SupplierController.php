@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Supplier;
@@ -8,22 +9,14 @@ class SupplierController extends Controller
 {
     public function index()
     {
-        // Paginate the suppliers (default is 15 per page)
-        $suppliers = Supplier::paginate(10); // Adjust the number as needed
-        return view('supplier.index', compact('suppliers')); // Pass paginated suppliers to the view
+        $suppliers = Supplier::latest()->paginate(10);
+
+        return view('supplier.index', compact('suppliers'));
     }
 
     public function create()
     {
-        return view('supplier.create'); 
-    }
-    
-    public function destroy($id)
-    {
-        $supplier = Supplier::findOrFail($id);
-        $supplier->delete();
-
-        return response()->json(['success' => 'Supplier deleted successfully']);
+        return view('supplier.create');
     }
 
     public function store(Request $request)
@@ -34,9 +27,9 @@ class SupplierController extends Controller
             'contact' => 'required|string|max:255',
             'status' => 'required|boolean',
         ]);
-    
+
         Supplier::create($validatedData);
-    
+
         return redirect()->route('supplier.index')->with('success', 'Supplier added successfully.');
     }
 
@@ -59,4 +52,16 @@ class SupplierController extends Controller
         return redirect()->route('supplier.index')->with('success', 'Supplier updated successfully.');
     }
 
+    public function destroy(Supplier $supplier)
+    {
+        if ($supplier->stocks()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete supplier linked to existing stock records. Set its status to Inactive instead.',
+            ], 409);
+        }
+
+        $supplier->delete();
+
+        return response()->json(['success' => true]);
+    }
 }

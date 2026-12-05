@@ -5,27 +5,26 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProductStoreRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Http\Resources\ProductResource;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index(Request $request)
     {
-        $products = new Product();
+        $query = Product::with('category');
 
-        if ($request->search) {
-            $products = $products->where('name', 'LIKE', "%{$request->search}%");
+        if ($request->filled('search')) {
+            $term = $request->search;
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'LIKE', "%{$term}%")
+                    ->orWhere('barcode', 'LIKE', "%{$term}%");
+            });
         }
 
-        $products = $products->latest()->paginate(10);
+        $products = $query->latest()->paginate(10)->withQueryString();
 
         if ($request->wantsJson()) {
             return ProductResource::collection($products);
@@ -34,105 +33,59 @@ class ProductController extends Controller
         return view('products.index', compact('products'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        $categories = Category::all();
+        $categories = Category::orderBy('categ_name')->get();
+
         return view('products.create', compact('categories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  ProductStoreRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-{
-    $request->validate([
-        'categ_id' => 'required|exists:categories,id',
-        'name' => 'required|string',
-        'description' => 'nullable|string',
-        'barcode' => 'required|unique:products',
-        'status' => 'required|boolean',
-    ]);
+    public function store(ProductStoreRequest $request)
+    {
+        $data = $request->validated();
+        $data['image'] = $request->hasFile('image')
+            ? $request->file('image')->store('products', 'public')
+            : '';
 
-    $image_path = '';
-    if ($request->hasFile('image')) {
-        $image_path = $request->file('image')->store('products', 'public');
+        Product::create($data);
+
+        return redirect()->route('products.index')->with('success', 'Product created successfully.');
     }
 
-    $product = Product::create([
-        'name' => $request->name,
-        'description' => $request->description,
-        'image' => $image_path,
-        'barcode' => $request->barcode,
-        'categ_id' => $request->categ_id,
-        'status' => $request->status,
-    ]);
-
-    return redirect()->route('products.index')->with('success', 'Product created successfully.');
-}
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  Product  $product
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Product $product)
     {
-        $categories = Category::all();
+        $categories = Category::orderBy('categ_name')->get();
+
         return view('products.edit', compact('product', 'categories'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  ProductUpdateRequest  $request
-     * @param  Product  $product
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Product $product)
+    public function update(ProductUpdateRequest $request, Product $product)
     {
-        $product->name = $request->name;
-        $product->description = $request->description;
-        $product->barcode = $request->barcode;
-        $product->status = $request->status;
-        $product->categ_id = $request->categ_id;
+        $data = $request->validated();
+        unset($data['image']);
 
         if ($request->hasFile('image')) {
-            // Delete old image if it exists
             if ($product->image) {
-                Storage::delete($product->image);
+                Storage::disk('public')->delete($product->image);
             }
-
-            // Store new image
-            $image_path = $request->file('image')->store('products', 'public');
-            $product->image = $image_path;
+            $data['image'] = $request->file('image')->store('products', 'public');
         }
 
-        if (!$product->save()) {
-            return redirect()->back()->with('error', 'Sorry, something went wrong while updating the product.');
-        }
+        $product->update($data);
 
-        return redirect()->route('products.index')->with('success', 'Success! Product has been updated.');
+        return redirect()->route('products.index')->with('success', 'Product updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  Product  $product
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Product $product)
     {
+        if ($product->stocks()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete product linked to existing stock records. Set its status to Inactive instead.',
+            ], 409);
+        }
+
         if ($product->image) {
-            Storage::delete($product->image);
+            Storage::disk('public')->delete($product->image);
         }
 
         $product->delete();

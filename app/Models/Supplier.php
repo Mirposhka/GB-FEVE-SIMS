@@ -15,5 +15,9 @@ class Supplier extends Model
         'contact',
         'status',
     ];
-    
+
+    public function stocks()
+    {
+        return $this->hasMany(Stock::class, 'supplier_id');
+    }
 }

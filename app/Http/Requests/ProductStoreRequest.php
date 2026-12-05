@@ -24,14 +24,12 @@ class ProductStoreRequest extends FormRequest
     public function rules()
     {
         return [
+            'categ_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'nullable|image',
-            'barcode' => 'required|string|max:50|unique:products',
-            'price' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            'quantity' => 'required|integer',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'barcode' => 'required|string|max:50|unique:products,barcode',
             'status' => 'required|boolean',
-
         ];
     }
 }
