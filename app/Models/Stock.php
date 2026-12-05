@@ -27,4 +27,14 @@ class Stock extends Model
     {
         return $this->belongsTo(Supplier::class, 'supplier_id');
     }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class, 'stock_id');
+    }
+
+    public function movements()
+    {
+        return $this->hasMany(StockMovement::class, 'stock_id');
+    }
 }
